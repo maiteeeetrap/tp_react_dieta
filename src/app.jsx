@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks'
 import './app.css'
 
-const API_URL = 'http://localhost:5000/api'
+const API_URL = 'http://localhost/backend/api.php'
 
 export function App() {
   const [activeTab, setActiveTab] = useState('inicio')
@@ -10,17 +10,23 @@ export function App() {
   const [comidas, setComidas] = useState([])
   const [nuevaComida, setNuevaComida] = useState({ nombre: '', calorias: '', proteinas: '', momento: 'Desayuno' })
 
+  // Efecto para consultar los listados a tu API conectada a MySQL
   useEffect(() => {
     if (activeTab === 'ejercicios') obtenerEjercicios()
     if (activeTab === 'dieta') obtenerComidas()
   }, [activeTab])
 
+  // ==========================================
+  // ABM 1: ENTRENAMIENTOS / EJERCICIOS
+  // ==========================================
   const obtenerEjercicios = async () => {
     try {
       const res = await fetch(`${API_URL}/ejercicios`)
       const data = await res.json()
       setEjercicios(data)
-    } catch (err) { console.error(err) }
+    } catch (err) { 
+      console.error("Error al listar ejercicios desde MySQL:", err) 
+    }
   }
 
   const guardarEjercicio = async (e) => {
@@ -36,12 +42,17 @@ export function App() {
     } catch (err) { console.error(err) }
   }
 
+  // ==========================================
+  // ABM 2: DIETA / COMIDAS
+  // ==========================================
   const obtenerComidas = async () => {
     try {
       const res = await fetch(`${API_URL}/comidas`)
       const data = await res.json()
       setComidas(data)
-    } catch (err) { console.error(err) }
+    } catch (err) { 
+      console.error("Error al listar comidas desde MySQL:", err) 
+    }
   }
 
   const guardarComida = async (e) => {
@@ -92,6 +103,7 @@ export function App() {
               </div>
             )}
 
+            {/* MÓDULO LISTADO Y REGISTRO - ABM EQUIPO 1 */}
             {activeTab === 'ejercicios' && (
               <div className="animate-fade dynamic-grid">
                 <div className="card">
@@ -106,11 +118,11 @@ export function App() {
                 </div>
 
                 <div className="card">
-                  <h2>Tu Rutina Actual</h2>
+                  <h2>Tu Rutina Actual (MySQL)</h2>
                   {ejercicios.length === 0 ? <p className="empty-text">No hay ejercicios registrados aún.</p> : (
                     <ul className="data-list">
                       {ejercicios.map((ej, index) => (
-                        <li key={index} className="list-item">
+                        <li key={ej.id || index} className="list-item">
                           <div>
                             <strong>{ej.nombre}</strong> <span className="tag">{ej.musculo}</span>
                           </div>
@@ -123,6 +135,7 @@ export function App() {
               </div>
             )}
 
+            {/* MÓDULO LISTADO Y REGISTRO - ABM EQUIPO 2 */}
             {activeTab === 'dieta' && (
               <div className="animate-fade dynamic-grid">
                 <div className="card">
@@ -142,11 +155,11 @@ export function App() {
                 </div>
 
                 <div className="card">
-                  <h2>Tu Registro de Comidas</h2>
+                  <h2>Tu Registro de Comidas (MySQL)</h2>
                   {comidas.length === 0 ? <p className="empty-text">No has agregado comidas hoy.</p> : (
                     <ul className="data-list">
                       {comidas.map((com, index) => (
-                        <li key={index} className="list-item">
+                        <li key={com.id || index} className="list-item">
                           <div>
                             <strong>{com.nombre}</strong> <span className="tag break">{com.momento}</span>
                           </div>
